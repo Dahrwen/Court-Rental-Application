@@ -29,3 +29,58 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.opencourt-navbar {
+    background-color: #067647 !important;
+}
+
+.opencourt-nav-container {
+    max-width: 1140px;
+}
+
+.brand-text {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+}
+
+.nav-pills .nav-link {
+    color: #d1fae5;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 0.4rem 0.25rem;
+    margin: 0 0.75rem;
+    border-radius: 0;
+    background-color: transparent !important;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-pills .nav-link:hover {
+     color: #ffffff;
+     background-color: transparent !important;
+     border-bottom-color: rgba(255, 255, 255, 0.5);
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    color: #ffffff;
+    background-color: transparent !important;
+    border-bottom: 2px solid #ffffff;
+    font-weight: 600;
+}
+
+.discover-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+}
+
+.discover-subtitle {
+    font-size: 0.95rem;
+    color: #64748b;
+    font-weight: 400;
+}
