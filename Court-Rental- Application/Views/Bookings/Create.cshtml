@@ -1,0 +1,92 @@
+﻿@model Court_Rental__Application.Models.ViewModels.CourtBookingFormViewModel
+@{
+    ViewData["Title"] = "Book Court";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="p-4 p-md-5 shadow" style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+                <span class="badge fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">Court Reservation</span>
+                <h2 class="fw-bold mb-1">Book @Model.CourtName</h2>
+                <p class="small mb-4" style="color: rgba(243, 231, 204, 0.75);">
+                    @Model.Location • ₱@Model.HourlyRate.ToString("N2")/hr • Open @DateTime.Today.Add(Model.OpenTime).ToString("h:mm tt") – @DateTime.Today.Add(Model.CloseTime).ToString("h:mm tt")
+                </p>
+
+                <form asp-action="Create" method="post">
+                    <input type="hidden" asp-for="CourtId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="BookingDate" class="form-label fw-semibold"></label>
+                        <input asp-for="BookingDate" type="date" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+                        <span asp-validation-for="BookingDate" class="text-warning small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="StartTime" class="form-label fw-semibold"></label>
+                            <input asp-for="StartTime" id="startTimeInput" type="time" class="form-control border-0"
+                                   style="background-color: #252529; color: #F3E7CC;" onchange="calculateEstimate()" />
+                            <span asp-validation-for="StartTime" class="text-warning small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="EndTime" class="form-label fw-semibold"></label>
+                            <input asp-for="EndTime" id="endTimeInput" type="time" class="form-control border-0"
+                                   style="background-color: #252529; color: #F3E7CC;" onchange="calculateEstimate()" />
+                            <span asp-validation-for="EndTime" class="text-warning small"></span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-3 mb-3 d-flex justify-content-between align-items-center" style="background-color: #242428;">
+                        <span class="small fw-semibold">Estimated Total Fee:</span>
+                        <span id="estimatedTotal" class="fs-5 fw-bold" style="color: #C8FF2E;">₱0.00</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="SelectedPaymentMethod" class="form-label fw-semibold"></label>
+                        <select asp-for="SelectedPaymentMethod" class="form-select border-0" style="background-color: #252529; color: #F3E7CC;">
+                            @if (Model.CourtAcceptedPayment == "Both" || Model.CourtAcceptedPayment == "Cash / On-site Payment")
+                            {
+                                <option value="Cash / On-site Payment">Cash / On-site Payment</option>
+                            }
+                            @if (Model.CourtAcceptedPayment == "Both" || Model.CourtAcceptedPayment == "Online Payment")
+                            {
+                                <option value="Online Payment">Online Payment</option>
+                            }
+                        </select>
+                        <span asp-validation-for="SelectedPaymentMethod" class="text-warning small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Notes" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Notes" rows="2" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" placeholder="e.g., Hosting a 4-court Open Play group"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn fw-bold px-4" style="background-color: #C8FF2E; color: #18181A;">Submit Booking Request</button>
+                        <a asp-controller="Courts" asp-action="Index" class="btn btn-outline-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const hourlyRate = @Model.HourlyRate.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        function calculateEstimate() {
+            const start = document.getElementById('startTimeInput').value;
+            const end = document.getElementById('endTimeInput').value;
+            if (!start || !end) return;
+            const [sh, sm] = start.split(':').map(Number);
+            const [eh, em] = end.split(':').map(Number);
+            const hours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
+            const total = hours > 0 ? (hours * hourlyRate).toFixed(2) : "0.00";
+            document.getElementById('estimatedTotal').innerText = '₱' + Number(total).toLocaleString(undefined, { minimumFractionDigits: 2 });
+        }
+        calculateEstimate();
+    </script>
+}

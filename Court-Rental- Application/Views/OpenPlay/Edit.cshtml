@@ -1,0 +1,100 @@
+﻿@model Court_Rental__Application.Models.ViewModels.OpenPlayFormViewModel
+@{
+    ViewData["Title"] = "Edit Open Play";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="p-4 p-md-5 shadow" style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+                <span class="badge fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">Update Session</span>
+                <h2 class="fw-bold mb-4">Edit Open Play Session</h2>
+
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="SessionId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label fw-semibold"></label>
+                        <input asp-for="Title" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+                        <span asp-validation-for="Title" class="text-warning small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="CourtId" class="form-label fw-semibold"></label>
+                            <select asp-for="CourtId" asp-items="Model.AvailableCourts" class="form-select border-0" style="background-color: #252529; color: #F3E7CC;">
+                                <option value="">-- Custom / External Venue --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="CustomVenueName" class="form-label fw-semibold"></label>
+                            <input asp-for="CustomVenueName" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+                            <span asp-validation-for="CustomVenueName" class="text-warning small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="SessionDate" class="form-label fw-semibold"></label>
+                            <input asp-for="SessionDate" type="date" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="StartTime" class="form-label fw-semibold"></label>
+                            <input asp-for="StartTime" type="time" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="EndTime" class="form-label fw-semibold"></label>
+                            <input asp-for="EndTime" type="time" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+                            <span asp-validation-for="EndTime" class="text-warning small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="MaxSlots" class="form-label fw-semibold"></label>
+                            <input asp-for="MaxSlots" type="number" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+                            <span asp-validation-for="MaxSlots" class="text-warning small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="SkillLevel" class="form-label fw-semibold"></label>
+                            <select asp-for="SkillLevel" class="form-select border-0" style="background-color: #252529; color: #F3E7CC;">
+                                <option value="All Levels">All Levels</option>
+                                <option value="Beginner">Beginner</option>
+                                <option value="Intermediate">Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ParticipationFee" class="form-label fw-semibold"></label>
+                            <input asp-for="ParticipationFee" type="number" step="0.01" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="AcceptedPaymentMethod" class="form-label fw-semibold"></label>
+                        <select asp-for="AcceptedPaymentMethod" class="form-select border-0" style="background-color: #252529; color: #F3E7CC;">
+                            <option value="Cash / On-site Payment">Cash / On-site Payment</option>
+                            <option value="Online Payment">Online Payment</option>
+                            <option value="Both">Both (Online & Cash / On-site)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Notes" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Notes" rows="3" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn fw-bold px-4" style="background-color: #C8FF2E; color: #18181A;">Save Changes</button>
+                        <a asp-action="Details" asp-route-id="@Model.SessionId" class="btn btn-outline-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

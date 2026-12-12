@@ -1,0 +1,79 @@
+﻿@model Court_Rental__Application.Models.Court
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="p-4 p-md-5 shadow" style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+                <span class="badge fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">
+                    @Model.CourtType Court
+                </span>
+                <h2 class="fw-bold mb-1">@Model.Name</h2>
+                <p class="mb-3" style="color: rgba(243, 231, 204, 0.75);">@Model.Location</p>
+
+                <p class="mb-4">@Model.Description</p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-4">
+                        <div class="p-3 rounded-3" style="background-color: #242428;">
+                            <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.6);">Hourly Rate</div>
+                            <div class="fs-5 fw-bold" style="color: #C8FF2E;">₱@Model.HourlyRate.ToString("N2")</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 rounded-3" style="background-color: #242428;">
+                            <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.6);">Operating Hours</div>
+                            <div class="fw-bold">@DateTime.Today.Add(Model.OpenTime).ToString("h:mm tt") - @DateTime.Today.Add(Model.CloseTime).ToString("h:mm tt")</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 rounded-3" style="background-color: #242428;">
+                            <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.6);">Accepted Payment</div>
+                            <div class="fw-bold">@Model.AcceptedPaymentMethod</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    @if (Model.IsAvailable)
+                    {
+                        <a asp-controller="Bookings" asp-action="Create" asp-route-courtId="@Model.CourtId"
+                           class="btn fw-bold px-4" style="background-color: #C8FF2E; color: #18181A;">
+                            Request a Time Slot
+                        </a>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-light">Back to Courts</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="p-4 shadow-sm border-0" style="background-color: #F3E7CC; color: #18181A; border-radius: 16px;">
+                <h5 class="fw-bold mb-3">Upcoming Reserved Slots</h5>
+                @if (!Model.CourtBookings.Any())
+                {
+                    <p class="small mb-0">No upcoming reservations yet. All operating hours are currently open.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush rounded-3">
+                        @foreach (var slot in Model.CourtBookings.OrderBy(b => b.BookingDate).ThenBy(b => b.StartTime))
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center" style="background-color: #FAF3E3;">
+                                <div>
+                                    <strong>@slot.BookingDate.ToString("MMM dd, yyyy")</strong><br />
+                                    <span class="small">@DateTime.Today.Add(slot.StartTime).ToString("h:mm tt") – @DateTime.Today.Add(slot.EndTime).ToString("h:mm tt")</span>
+                                </div>
+                                <span class="badge @(slot.BookingStatus == "Approved" ? "bg-dark text-warning" : "bg-secondary")">
+                                    @slot.BookingStatus
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

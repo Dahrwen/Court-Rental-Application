@@ -1,0 +1,107 @@
+﻿@model Court_Rental__Application.Models.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card border-0 shadow-lg" style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+                <div class="card-body p-4 p-md-5">
+                    <span class="badge text-uppercase fw-bold px-3 py-2 mb-2" style="background-color: #C8FF2E; color: #18181A;">
+                        Join PickleHub
+                    </span>
+                    <h2 class="fw-bold mb-1">Create Your Account</h2>
+                    <p class="small mb-4" style="color: rgba(243, 231, 204, 0.75);">
+                        Choose your role to start booking courts, hosting Open Play, or joining matches.
+                    </p>
+
+                    <form asp-action="Register" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label fw-semibold"></label>
+                            <input asp-for="FullName" class="form-control border-0"
+                                   style="background-color: #252529; color: #F3E7CC;" placeholder="e.g., Jamie Cruz" />
+                            <span asp-validation-for="FullName" class="text-warning small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label fw-semibold"></label>
+                                <input asp-for="Email" class="form-control border-0"
+                                       style="background-color: #252529; color: #F3E7CC;" placeholder="jamie@email.com" />
+                                <span asp-validation-for="Email" class="text-warning small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                                <input asp-for="PhoneNumber" class="form-control border-0"
+                                       style="background-color: #252529; color: #F3E7CC;" placeholder="0917-123-4567" />
+                                <span asp-validation-for="PhoneNumber" class="text-warning small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Role" class="form-label fw-semibold"></label>
+                                <select asp-for="Role" id="roleSelect" class="form-select border-0"
+                                        style="background-color: #252529; color: #F3E7CC;" onchange="toggleSkillLevel()">
+                                    <option value="Player">Player (Join Open Play)</option>
+                                    <option value="Organizer">Organizer (Host Open Play)</option>
+                                    <option value="CourtOwner">Court Owner (List Courts)</option>
+                                </select>
+                                <span asp-validation-for="Role" class="text-warning small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3" id="skillLevelGroup">
+                                <label asp-for="SkillLevel" class="form-label fw-semibold"></label>
+                                <select asp-for="SkillLevel" class="form-select border-0"
+                                        style="background-color: #252529; color: #F3E7CC;">
+                                    <option value="Beginner">Beginner</option>
+                                    <option value="Intermediate">Intermediate</option>
+                                    <option value="Advanced">Advanced</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Password" class="form-label fw-semibold"></label>
+                                <input asp-for="Password" class="form-control border-0"
+                                       style="background-color: #252529; color: #F3E7CC;" />
+                                <span asp-validation-for="Password" class="text-warning small"></span>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label asp-for="ConfirmPassword" class="form-label fw-semibold"></label>
+                                <input asp-for="ConfirmPassword" class="form-control border-0"
+                                       style="background-color: #252529; color: #F3E7CC;" />
+                                <span asp-validation-for="ConfirmPassword" class="text-warning small"></span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn w-100 fw-bold py-2"
+                                style="background-color: #C8FF2E; color: #18181A; border-radius: 10px;">
+                            Create Account
+                        </button>
+                    </form>
+
+                    <p class="text-center small mt-4 mb-0">
+                        Already have an account?
+                        <a asp-action="Login" class="fw-bold text-decoration-none" style="color: #C8FF2E;">Sign in here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function toggleSkillLevel() {
+            const role = document.getElementById('roleSelect').value;
+            document.getElementById('skillLevelGroup').style.display = (role === 'Player') ? 'block' : 'none';
+        }
+        toggleSkillLevel();
+    </script>
+}

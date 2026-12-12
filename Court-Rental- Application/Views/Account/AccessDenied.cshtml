@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container py-5 text-center">
+    <div class="p-5 mx-auto shadow" style="max-width: 540px; background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+        <span class="badge fw-bold px-3 py-2 mb-3" style="background-color: #C8FF2E; color: #18181A;">403 Restricted</span>
+        <h2 class="fw-bold mb-3">Role Permission Required</h2>
+        <p class="mb-4" style="color: rgba(243, 231, 204, 0.8);">
+            Your current account role does not have permission to view this page.
+        </p>
+        <a asp-controller="Home" asp-action="Index" class="btn fw-bold px-4 py-2"
+           style="background-color: #C8FF2E; color: #18181A; border-radius: 10px;">
+            Return to Hub
+        </a>
+    </div>
+</div>

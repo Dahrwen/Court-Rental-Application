@@ -1,0 +1,139 @@
+﻿@model IEnumerable<Court_Rental__Application.Models.CourtBooking>
+@{
+    ViewData["Title"] = "Court Bookings";
+    var isOwnerOrAdmin = User.IsInRole("CourtOwner") || User.IsInRole("Admin");
+}
+
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm fw-semibold">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm fw-semibold">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 p-4 mb-4"
+         style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+        <div>
+            <span class="badge fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">Reservations</span>
+            <h2 class="fw-bold mb-1">@(User.IsInRole("CourtOwner") ? "Client Court Booking Requests" : "Court Booking Schedule")</h2>
+            <p class="small mb-0" style="color: rgba(243, 231, 204, 0.75);">
+                Track approval status, payment arrangements, and court time slots.
+            </p>
+        </div>
+        <a asp-controller="Courts" asp-action="Index" class="btn fw-bold px-4" style="background-color: #C8FF2E; color: #18181A;">
+            Browse Courts
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="p-5 text-center rounded-4" style="background-color: #F3E7CC; color: #18181A;">
+            <h5 class="fw-bold">No active court bookings found.</h5>
+            <p class="small mb-0">Request a slot from the Courts directory to get started.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive shadow rounded-4" style="background-color: #18181A; color: #F3E7CC;">
+            <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: #18181A; --bs-table-color: #F3E7CC;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #2C2C32;">
+                        <th>Court</th>
+                        @if (isOwnerOrAdmin)
+                        {
+                            <th>Requested By</th>
+                        }
+                        <th>Date & Time</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.Court?.Name</strong><br />
+                                <span class="small text-muted">@item.Court?.Location</span>
+                            </td>
+                            @if (isOwnerOrAdmin)
+                            {
+                                <td>
+                                    <strong>@item.RequestedByUser?.FullName</strong><br />
+                                    <span class="small text-muted">@item.RequestedByUser?.Role • @item.RequestedByUser?.PhoneNumber</span>
+                                </td>
+                            }
+                            <td>
+                                <strong>@item.BookingDate.ToString("MMM dd, yyyy")</strong><br />
+                                <span class="small">@DateTime.Today.Add(item.StartTime).ToString("h:mm tt") – @DateTime.Today.Add(item.EndTime).ToString("h:mm tt")</span>
+                            </td>
+                            <td>
+                                <strong style="color: #C8FF2E;">₱@item.TotalAmount.ToString("N2")</strong><br />
+                                <span class="small">@item.SelectedPaymentMethod</span>
+                                <span class="badge ms-1 @(item.PaymentStatus == "Paid" ? "bg-success" : "bg-secondary")">@item.PaymentStatus</span>
+                            </td>
+                            <td>
+                                <span class="badge @(item.BookingStatus == "Approved" ? "text-dark" : item.BookingStatus == "Pending" ? "bg-warning text-dark" : item.BookingStatus == "Completed" ? "bg-info text-dark" : "bg-danger")"
+                                      style="@(item.BookingStatus == "Approved" ? "background-color: #C8FF2E;" : "")">
+                                    @item.BookingStatus
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end flex-wrap gap-1">
+                                    @if (isOwnerOrAdmin)
+                                    {
+                                        @if (item.BookingStatus == "Pending")
+                                        {
+                                            <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@item.BookingId" />
+                                                <input type="hidden" name="status" value="Approved" />
+                                                <button type="submit" class="btn btn-sm fw-bold" style="background-color: #C8FF2E; color: #18181A;">Approve</button>
+                                            </form>
+                                            <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@item.BookingId" />
+                                                <input type="hidden" name="status" value="Rejected" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                            </form>
+                                        }
+                                        @if (item.BookingStatus == "Approved")
+                                        {
+                                            <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@item.BookingId" />
+                                                <input type="hidden" name="status" value="Completed" />
+                                                <button type="submit" class="btn btn-sm btn-outline-info">Complete</button>
+                                            </form>
+                                        }
+                                        <form asp-action="TogglePayment" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.BookingId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-light">
+                                                @(item.PaymentStatus == "Paid" ? "Set Unpaid" : "Mark Paid")
+                                            </button>
+                                        </form>
+                                        @if (item.BookingStatus == "Completed" || item.BookingStatus == "Rejected" || item.BookingStatus == "Cancelled")
+                                        {
+                                            <form asp-action="Archive" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@item.BookingId" />
+                                                <button type="submit" class="btn btn-sm btn-secondary">Archive</button>
+                                            </form>
+                                        }
+                                    }
+                                    else if (item.BookingStatus == "Pending")
+                                    {
+                                        <form asp-action="Cancel" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.BookingId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

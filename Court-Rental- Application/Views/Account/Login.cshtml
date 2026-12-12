@@ -1,0 +1,77 @@
+﻿@model Court_Rental__Application.Models.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg" style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+                <div class="card-body p-4 p-md-5">
+                    <div class="mb-4">
+                        <span class="badge text-uppercase fw-bold px-3 py-2 mb-2" style="background-color: #C8FF2E; color: #18181A; letter-spacing: 0.06em;">
+                            PickleHub Access
+                        </span>
+                        <h2 class="fw-bold mb-1" style="color: #F3E7CC;">Welcome Back</h2>
+                        <p class="small mb-0" style="color: rgba(243, 231, 204, 0.75);">
+                            Sign in to join Open Play sessions, manage courts, or organize matches.
+                        </p>
+                    </div>
+
+                    <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-semibold"></label>
+                            <input asp-for="Email" id="loginEmail" class="form-control border-0"
+                                   style="background-color: #252529; color: #F3E7CC;" placeholder="you@example.com" />
+                            <span asp-validation-for="Email" class="text-warning small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label fw-semibold"></label>
+                            <input asp-for="Password" id="loginPassword" class="form-control border-0"
+                                   style="background-color: #252529; color: #F3E7CC;" placeholder="••••••••" />
+                            <span asp-validation-for="Password" class="text-warning small"></span>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label small"></label>
+                        </div>
+
+                        <button type="submit" class="btn w-100 fw-bold py-2"
+                                style="background-color: #C8FF2E; color: #18181A; border-radius: 10px;">
+                            Sign In
+                        </button>
+                    </form>
+
+                    <div class="mt-4 pt-3 border-top" style="border-color: rgba(243, 231, 204, 0.15) !important;">
+                        <p class="small fw-semibold mb-2" style="color: #C8FF2E;">Quick Demo Fill (Testing All 4 Roles):</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-light" onclick="fillDemo('player@picklehub.com', 'Player123!')">Player</button>
+                            <button type="button" class="btn btn-sm btn-outline-light" onclick="fillDemo('organizer@picklehub.com', 'Org123!')">Organizer</button>
+                            <button type="button" class="btn btn-sm btn-outline-light" onclick="fillDemo('owner@picklehub.com', 'Owner123!')">Court Owner</button>
+                            <button type="button" class="btn btn-sm btn-outline-light" onclick="fillDemo('admin@picklehub.com', 'Admin123!')">Admin</button>
+                        </div>
+                    </div>
+
+                    <p class="text-center small mt-4 mb-0">
+                        New to the court?
+                        <a asp-action="Register" class="fw-bold text-decoration-none" style="color: #C8FF2E;">Create an account</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function fillDemo(email, password) {
+            document.getElementById('loginEmail').value = email;
+            document.getElementById('loginPassword').value = password;
+        }
+    </script>
+}

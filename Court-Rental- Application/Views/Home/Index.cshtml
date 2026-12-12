@@ -1,10 +1,489 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model Court_Rental__Application.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = Model.IsAuthenticated ? $"{Model.UserRole} Dashboard" : "Court & Open Play Booking Hub";
 }
 
-<div class="container opencourt-nav-container pt-3 pb-4">
-    <h1 class="discover-title mb-1">Find your next game</h1>
-    <p class="discover-subtitle mb-0">
-        Stay active join open play or book courts
-    </p>
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm fw-semibold mb-4">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm fw-semibold mb-4">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (!Model.IsAuthenticated)
+    {
+        <!-- ==================== PUBLIC LANDING HUB ==================== -->
+        <section class="court-hero p-4 p-md-5 mb-5 shadow-lg">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="badge text-uppercase fw-bold px-3 py-2 mb-3" style="background-color: #C8FF2E; color: #18181A; letter-spacing: 0.06em;">
+                        Pickleball Court & Open Play Hub
+                    </span>
+                    <h1 class="display-5 fw-bold mb-3">
+                        Step Onto the Court.<br />
+                        <span style="color: #C8FF2E;">Book Slots. Join Open Play.</span>
+                    </h1>
+                    <p class="lead mb-4" style="color: rgba(243, 231, 204, 0.82); font-size: 1.05rem;">
+                        Discover skill-matched Open Play rotations, reserve indoor and outdoor pickleball courts, and manage rosters in one streamlined platform.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-lime px-4 py-2 fs-6">
+                            Create Free Account
+                        </a>
+                        <a asp-controller="OpenPlay" asp-action="Index" class="btn btn-outline-light px-4 py-2 fw-semibold">
+                            Browse Open Play
+                        </a>
+                        <a asp-controller="Courts" asp-action="Index" class="btn btn-outline-light px-4 py-2 fw-semibold">
+                            Explore Courts
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Minimalist Court Schematic Accent -->
+                <div class="col-lg-5">
+                    <div class="p-4 rounded-4" style="background-color: #222226; border: 1px solid rgba(200, 255, 46, 0.25);">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="small text-uppercase fw-bold" style="color: #C8FF2E;">Live Platform Snapshot</span>
+                            <span class="badge bg-dark border border-secondary">Active Now</span>
+                        </div>
+                        <div class="row g-3 text-center">
+                            <div class="col-6">
+                                <div class="p-3 rounded-3" style="background-color: #18181A;">
+                                    <div class="fs-2 fw-bold stat-number" style="color: #C8FF2E;">@Model.UpcomingOpenPlay.Count</div>
+                                    <div class="small">Upcoming Open Plays</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 rounded-3" style="background-color: #18181A;">
+                                    <div class="fs-2 fw-bold stat-number" style="color: #C8FF2E;">@Model.FeaturedCourts.Count</div>
+                                    <div class="small">Available Courts</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-3 border-top small" style="border-color: rgba(243, 231, 204, 0.12) !important;">
+                            Supports <strong>Players</strong>, <strong>Organizers</strong>, and <strong>Court Owners</strong> with Online & Cash / On-site booking options.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upcoming Open Play Preview -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0">Upcoming Open Play Sessions</h3>
+            <a asp-controller="OpenPlay" asp-action="Index" class="btn btn-sm btn-dark-hub px-3">View All Sessions</a>
+        </div>
+
+        <div class="row g-4 mb-5">
+            @foreach (var s in Model.UpcomingOpenPlay.Take(3))
+            {
+                <div class="col-md-4">
+                    <div class="panel-dark p-4 h-100 d-flex flex-column shadow-sm">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="badge" style="background-color: #2A2A2F; color: #C8FF2E;">@s.SkillLevel</span>
+                            <span class="small fw-bold" style="color: #C8FF2E;">₱@s.ParticipationFee.ToString("N2")</span>
+                        </div>
+                        <h5 class="fw-bold mb-1">@s.Title</h5>
+                        <p class="small mb-3" style="color: rgba(243, 231, 204, 0.72);">@s.VenueDisplay</p>
+                        <div class="small mt-auto mb-3">
+                            <div>@s.SessionDate.ToString("ddd, MMM dd") • @DateTime.Today.Add(s.StartTime).ToString("h:mm tt")</div>
+                            <div style="color: #C8FF2E;">@s.GoingCount / @s.MaxSlots players going</div>
+                        </div>
+                        <a asp-controller="OpenPlay" asp-action="Details" asp-route-id="@s.SessionId" class="btn btn-sm btn-lime w-100">
+                            Inspect & Join
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else if (Model.UserRole == "Player")
+    {
+        <!-- ==================== PLAYER DASHBOARD ==================== -->
+        <div class="court-hero p-4 p-md-5 mb-4 shadow">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">
+                        Player Dashboard • @(Model.SkillLevel ?? "All Levels")
+                    </span>
+                    <h2 class="fw-bold mb-1">Ready to Rally, @Model.UserName?</h2>
+                    <p class="small mb-0" style="color: rgba(243, 231, 204, 0.78);">
+                        Track your confirmed Open Play sessions, manage participation status, or reserve a private court.
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-controller="OpenPlay" asp-action="Index" class="btn btn-lime px-4">Find Open Play</a>
+                    <a asp-controller="Courts" asp-action="Index" class="btn btn-outline-light">Book a Court</a>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-3">
+                <div class="col-sm-4">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Joined Open Plays</div>
+                        <div class="fs-3 fw-bold stat-number" style="color: #C8FF2E;">@Model.MyJoinedSessions.Count</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Court Reservations</div>
+                        <div class="fs-3 fw-bold stat-number">@Model.MyBookings.Count</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Unpaid / Pending Fees</div>
+                        <div class="fs-3 fw-bold stat-number">@Model.MyJoinedSessions.Count(p => p.PaymentStatus == "Pending")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="panel-cream p-4 shadow-sm h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold mb-0">My Confirmed Open Play Lineup</h4>
+                        <a asp-controller="OpenPlay" asp-action="Index" asp-route-mineOnly="true" class="small fw-bold text-dark">View All</a>
+                    </div>
+                    @if (!Model.MyJoinedSessions.Any())
+                    {
+                        <p class="small mb-3">You haven't joined any upcoming Open Play sessions yet.</p>
+                        <a asp-controller="OpenPlay" asp-action="Index" class="btn btn-sm btn-dark-hub">Browse Available Sessions</a>
+                    }
+                    else
+                    {
+                        <div class="list-group list-group-flush rounded-3">
+                            @foreach (var item in Model.MyJoinedSessions)
+                            {
+                                <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 py-3" style="background-color: #FFFFFF;">
+                                    <div>
+                                        <span class="badge bg-dark me-1" style="color: #C8FF2E;">@item.Session?.SkillLevel</span>
+                                        <strong>@item.Session?.Title</strong>
+                                        <div class="small text-muted">
+                                            @item.Session?.SessionDate.ToString("MMM dd, yyyy") • @item.Session?.VenueDisplay
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge @(item.PaymentStatus == "Paid" ? "bg-success" : "bg-warning text-dark") d-block mb-1">
+                                            @item.SelectedPaymentMethod (@item.PaymentStatus)
+                                        </span>
+                                        <a asp-controller="OpenPlay" asp-action="Details" asp-route-id="@item.SessionId" class="btn btn-sm btn-dark-hub py-0 px-2">
+                                            Manage
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="panel-dark p-4 shadow-sm h-100">
+                    <h4 class="fw-bold mb-3" style="color: #C8FF2E;">Open Sessions Accepting Players</h4>
+                    @foreach (var s in Model.UpcomingOpenPlay.Take(3))
+                    {
+                        <div class="p-3 rounded-3 mb-3" style="background-color: #242428;">
+                            <div class="d-flex justify-content-between">
+                                <strong>@s.Title</strong>
+                                <span class="small fw-bold" style="color: #C8FF2E;">@s.GoingCount/@s.MaxSlots</span>
+                            </div>
+                            <div class="small mb-2" style="color: rgba(243, 231, 204, 0.72);">
+                                @s.SessionDate.ToString("MMM dd") • @s.SkillLevel • ₱@s.ParticipationFee.ToString("N2")
+                            </div>
+                            <a asp-controller="OpenPlay" asp-action="Details" asp-route-id="@s.SessionId" class="btn btn-sm btn-lime">
+                                View & Join
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else if (Model.UserRole == "Organizer")
+    {
+        <!-- ==================== ORGANIZER DASHBOARD ==================== -->
+        <div class="court-hero p-4 p-md-5 mb-4 shadow">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">
+                        Organizer Command Center
+                    </span>
+                    <h2 class="fw-bold mb-1">Welcome, @Model.UserName</h2>
+                    <p class="small mb-0" style="color: rgba(243, 231, 204, 0.78);">
+                        Create Open Play events, monitor player rosters, confirm fee payments, and reserve courts.
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-controller="OpenPlay" asp-action="Create" class="btn btn-lime px-4">+ Host Open Play</a>
+                    <a asp-controller="Courts" asp-action="Index" class="btn btn-outline-light">Book a Court</a>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-3">
+                <div class="col-sm-4">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Hosted Sessions</div>
+                        <div class="fs-3 fw-bold stat-number" style="color: #C8FF2E;">@Model.MyHostedSessions.Count</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Total Players Going</div>
+                        <div class="fs-3 fw-bold stat-number">@Model.TotalHostedPlayers</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">My Court Bookings</div>
+                        <div class="fs-3 fw-bold stat-number">@Model.MyBookings.Count</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-dark p-4 shadow">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">My Hosted Open Play Sessions</h4>
+                <a asp-controller="OpenPlay" asp-action="History" class="btn btn-sm btn-outline-light">View Archived History</a>
+            </div>
+            @if (!Model.MyHostedSessions.Any())
+            {
+                <p class="small mb-0">You have not created any active Open Play sessions yet. Click <strong>+ Host Open Play</strong> above to launch one.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-dark align-middle mb-0" style="--bs-table-bg: #18181A; --bs-table-color: #F3E7CC;">
+                        <thead>
+                            <tr>
+                                <th>Session Title</th>
+                                <th>Date & Time</th>
+                                <th>Venue</th>
+                                <th>Roster</th>
+                                <th>Status</th>
+                                <th class="text-end">Manage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.MyHostedSessions)
+                            {
+                                <tr>
+                                    <td><strong>@s.Title</strong><br /><span class="small text-muted">@s.SkillLevel • ₱@s.ParticipationFee.ToString("N2")</span></td>
+                                    <td>@s.SessionDate.ToString("MMM dd, yyyy")<br /><span class="small">@DateTime.Today.Add(s.StartTime).ToString("h:mm tt")</span></td>
+                                    <td>@s.VenueDisplay</td>
+                                    <td style="color: #C8FF2E;"><strong>@s.GoingCount / @s.MaxSlots</strong> Going</td>
+                                    <td><span class="badge bg-secondary">@s.Status</span></td>
+                                    <td class="text-end">
+                                        <a asp-controller="OpenPlay" asp-action="Details" asp-route-id="@s.SessionId" class="btn btn-sm btn-lime me-1">Roster & Status</a>
+                                        <a asp-controller="OpenPlay" asp-action="Edit" asp-route-id="@s.SessionId" class="btn btn-sm btn-outline-light">Edit</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+    else if (Model.UserRole == "CourtOwner")
+    {
+        <!-- ==================== COURT OWNER DASHBOARD ==================== -->
+        <div class="court-hero p-4 p-md-5 mb-4 shadow">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">
+                        Court Owner Portal
+                    </span>
+                    <h2 class="fw-bold mb-1">Facility Operations — @Model.UserName</h2>
+                    <p class="small mb-0" style="color: rgba(243, 231, 204, 0.78);">
+                        Publish pickleball courts, approve client booking requests, and track court rental revenue.
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Courts" asp-action="Create" class="btn btn-lime px-4">+ Add New Court</a>
+                    <a asp-controller="Bookings" asp-action="Index" class="btn btn-outline-light">All Booking Requests</a>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-3">
+                <div class="col-sm-4">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Active Listed Courts</div>
+                        <div class="fs-3 fw-bold stat-number" style="color: #C8FF2E;">@Model.MyOwnedCourts.Count</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Pending Approvals</div>
+                        <div class="fs-3 fw-bold stat-number">@Model.IncomingBookingRequests.Count(b => b.BookingStatus == "Pending")</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Confirmed Paid Revenue</div>
+                        <div class="fs-3 fw-bold stat-number" style="color: #C8FF2E;">₱@Model.ConfirmedRevenue.ToString("N2")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="panel-dark p-4 shadow h-100">
+                    <h4 class="fw-bold mb-3">Incoming Court Booking Requests</h4>
+                    @if (!Model.IncomingBookingRequests.Any())
+                    {
+                        <p class="small mb-0">No active court booking requests right now.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-dark align-middle mb-0" style="--bs-table-bg: #18181A; --bs-table-color: #F3E7CC;">
+                                <thead>
+                                    <tr>
+                                        <th>Client & Court</th>
+                                        <th>Schedule</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var b in Model.IncomingBookingRequests.Take(6))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@b.RequestedByUser?.FullName</strong><br />
+                                                <span class="small text-muted">@b.Court?.Name • ₱@b.TotalAmount.ToString("N2")</span>
+                                            </td>
+                                            <td>
+                                                @b.BookingDate.ToString("MMM dd")<br />
+                                                <span class="small">@DateTime.Today.Add(b.StartTime).ToString("h:mm tt") – @DateTime.Today.Add(b.EndTime).ToString("h:mm tt")</span>
+                                            </td>
+                                            <td><span class="badge @(b.BookingStatus == "Pending" ? "bg-warning text-dark" : "bg-secondary")">@b.BookingStatus</span></td>
+                                            <td class="text-end">
+                                                @if (b.BookingStatus == "Pending")
+                                                {
+                                                    <form asp-controller="Bookings" asp-action="UpdateStatus" method="post" class="d-inline">
+                                                        <input type="hidden" name="id" value="@b.BookingId" />
+                                                        <input type="hidden" name="status" value="Approved" />
+                                                        <button type="submit" class="btn btn-sm btn-lime">Approve</button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <a asp-controller="Bookings" asp-action="Index" class="btn btn-sm btn-outline-light">Manage</a>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="panel-cream p-4 shadow-sm h-100">
+                    <h4 class="fw-bold mb-3">My Listed Courts</h4>
+                    @foreach (var c in Model.MyOwnedCourts)
+                    {
+                        <div class="p-3 rounded-3 mb-3 bg-white border">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong>@c.Name</strong>
+                                <span class="badge @(c.IsAvailable ? "bg-dark" : "bg-secondary")" style="@(c.IsAvailable ? "color: #C8FF2E;" : "")">
+                                    @(c.IsAvailable ? "Open" : "Closed")
+                                </span>
+                            </div>
+                            <div class="small text-muted mb-2">@c.Location • ₱@c.HourlyRate.ToString("N2")/hr</div>
+                            <a asp-controller="Courts" asp-action="Edit" asp-route-id="@c.CourtId" class="btn btn-sm btn-dark-hub">Edit Court</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else if (Model.UserRole == "Admin")
+    {
+        <!-- ==================== ADMIN DASHBOARD ==================== -->
+        <div class="court-hero p-4 p-md-5 mb-4 shadow">
+            <span class="badge fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">
+                System Administrator
+            </span>
+            <h2 class="fw-bold mb-1">Platform Governance & Court Oversight</h2>
+            <p class="small mb-4" style="color: rgba(243, 231, 204, 0.78);">
+                Monitor platform activity, audit all registered pickleball courts, and review user accounts.
+            </p>
+
+            <div class="row g-3">
+                <div class="col-6 col-md-3">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Total Users</div>
+                        <div class="fs-3 fw-bold stat-number" style="color: #C8FF2E;">@Model.TotalUsersCount</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Active Courts</div>
+                        <div class="fs-3 fw-bold stat-number">@Model.TotalActiveCourtsCount</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Live Open Plays</div>
+                        <div class="fs-3 fw-bold stat-number" style="color: #C8FF2E;">@Model.TotalActiveSessionsCount</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-tile">
+                        <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.65);">Pending Bookings</div>
+                        <div class="fs-3 fw-bold stat-number">@Model.TotalPendingBookingsCount</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-dark p-4 shadow mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">All Registered Courts (Admin Moderation)</h4>
+                <a asp-controller="OpenPlay" asp-action="History" class="btn btn-sm btn-outline-light">View Full Archive</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark align-middle mb-0" style="--bs-table-bg: #18181A; --bs-table-color: #F3E7CC;">
+                    <thead>
+                        <tr>
+                            <th>Court Name</th>
+                            <th>Owner</th>
+                            <th>Type & Rate</th>
+                            <th>Status</th>
+                            <th class="text-end">Admin Controls</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.AllPlatformCourts)
+                        {
+                            <tr>
+                                <td><strong>@c.Name</strong><br /><span class="small text-muted">@c.Location</span></td>
+                                <td>@c.Owner?.FullName</td>
+                                <td>@c.CourtType • <span style="color: #C8FF2E;">₱@c.HourlyRate.ToString("N2")/hr</span></td>
+                                <td>@(c.IsAvailable ? "Available" : "Unavailable")</td>
+                                <td class="text-end">
+                                    <a asp-controller="Courts" asp-action="Edit" asp-route-id="@c.CourtId" class="btn btn-sm btn-warning fw-semibold me-1">Edit</a>
+                                    <form asp-controller="Courts" asp-action="Archive" asp-route-id="@c.CourtId" method="post" class="d-inline"
+                                          onsubmit="return confirm('Archive this court listing from the platform?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Archive</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
 </div>

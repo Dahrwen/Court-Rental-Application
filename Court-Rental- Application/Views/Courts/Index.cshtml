@@ -1,0 +1,152 @@
+﻿@model IEnumerable<Court_Rental__Application.Models.Court>
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Pickleball Courts";
+    var currentUserId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : 0;
+    var mineOnly = (bool)(ViewData["MineOnly"] ?? false);
+}
+
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm fw-semibold">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm fw-semibold">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 p-4 mb-4"
+         style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+        <div>
+            <span class="badge text-uppercase fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">
+                Court Directory
+            </span>
+            <h2 class="fw-bold mb-1">Pickleball Courts & Arenas</h2>
+            <p class="small mb-0" style="color: rgba(243, 231, 204, 0.75);">
+                Browse verified indoor and outdoor courts, check schedules, and request reservations.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (User.IsInRole("CourtOwner"))
+            {
+                <a asp-action="Index" asp-route-mineOnly="@(!mineOnly)" class="btn btn-outline-light fw-semibold">
+                    @(mineOnly ? "Show All Courts" : "My Listed Courts")
+                </a>
+                <a asp-action="Create" class="btn fw-bold px-4" style="background-color: #C8FF2E; color: #18181A;">
+                    + Add New Court
+                </a>
+            }
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Bookings" asp-action="Index" class="btn btn-outline-light fw-semibold">
+                    @(User.IsInRole("CourtOwner") ? "Booking Requests" : "My Court Bookings")
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <form method="get" class="row g-2 mb-4">
+        <input type="hidden" name="mineOnly" value="@mineOnly.ToString().ToLower()" />
+        <div class="col-md-6">
+            <input type="text" name="search" value="@ViewData["Search"]" class="form-control"
+                   placeholder="Search by court name or location..." />
+        </div>
+        <div class="col-md-3">
+            <select name="courtType" class="form-select">
+                <option value="All" selected="@((string?)ViewData["CourtType"] == "All")">All Court Types</option>
+                <option value="Indoor" selected="@((string?)ViewData["CourtType"] == "Indoor")">Indoor</option>
+                <option value="Outdoor" selected="@((string?)ViewData["CourtType"] == "Outdoor")">Outdoor</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn fw-bold" style="background-color: #18181A; color: #C8FF2E;">Filter Courts</button>
+        </div>
+    </form>
+
+    <!-- Court Cards -->
+    <div class="row g-4">
+        @if (!Model.Any())
+        {
+            <div class="col-12">
+                <div class="p-5 text-center border rounded-4" style="background-color: #F3E7CC; color: #18181A;">
+                    <h5 class="fw-bold">No courts matched your filter.</h5>
+                    <p class="small mb-0">Try clearing your search or check back soon for newly listed venues.</p>
+                </div>
+            </div>
+        }
+
+        @foreach (var court in Model)
+        {
+            var canManage = User.IsInRole("Admin") || (User.IsInRole("CourtOwner") && court.OwnerId == currentUserId);
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow" style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge fw-bold" style="background-color: #2A2A2F; color: #C8FF2E;">
+                                @court.CourtType
+                            </span>
+                            @if (court.IsAvailable)
+                            {
+                                <span class="badge" style="background-color: #C8FF2E; color: #18181A;">Available</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Unavailable</span>
+                            }
+                        </div>
+
+                        <h5 class="fw-bold mb-1">@court.Name</h5>
+                        <p class="small mb-3" style="color: rgba(243, 231, 204, 0.75);">@court.Location</p>
+
+                        <p class="small flex-grow-1" style="color: rgba(243, 231, 204, 0.85);">
+                            @(string.IsNullOrWhiteSpace(court.Description) ? "Standard regulation pickleball court." : court.Description)
+                        </p>
+
+                        <div class="p-3 rounded-3 mb-3" style="background-color: #242428;">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Rate:</span>
+                                <strong style="color: #C8FF2E;">₱@court.HourlyRate.ToString("N2") / hr</strong>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Hours:</span>
+                                <span>@DateTime.Today.Add(court.OpenTime).ToString("h:mm tt") – @DateTime.Today.Add(court.CloseTime).ToString("h:mm tt")</span>
+                            </div>
+                            <div class="d-flex justify-content-between small">
+                                <span>Payment:</span>
+                                <span>@court.AcceptedPaymentMethod</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-auto">
+                            <a asp-action="Details" asp-route-id="@court.CourtId" class="btn btn-sm btn-outline-light flex-grow-1">
+                                View Schedule
+                            </a>
+
+                            @if (court.IsAvailable)
+                            {
+                                <a asp-controller="Bookings" asp-action="Create" asp-route-courtId="@court.CourtId"
+                                   class="btn btn-sm fw-bold flex-grow-1" style="background-color: #C8FF2E; color: #18181A;">
+                                    Book Court
+                                </a>
+                            }
+
+                            @if (canManage)
+                            {
+                                <a asp-action="Edit" asp-route-id="@court.CourtId" class="btn btn-sm btn-warning fw-semibold">
+                                    Edit
+                                </a>
+                                <form asp-action="Archive" asp-route-id="@court.CourtId" method="post" class="d-inline"
+                                      onsubmit="return confirm('Archive this court listing? Past bookings will stay in History.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Archive</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

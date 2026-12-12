@@ -1,0 +1,214 @@
+﻿@model Court_Rental__Application.Models.OpenPlaySession
+@using System.Security.Claims
+@{
+    ViewData["Title"] = Model.Title;
+    var currentUserId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : 0;
+    var isOrganizerOrAdmin = User.IsInRole("Admin") || (User.IsInRole("Organizer") && Model.OrganizerId == currentUserId);
+    var myParticipation = Model.Participants.FirstOrDefault(p => p.PlayerId == currentUserId);
+    var isOpenForJoin = !Model.IsArchived && (Model.Status == "Scheduled" || Model.Status == "Rescheduled");
+}
+
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm fw-semibold">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm fw-semibold">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row g-4">
+        <!-- Left Column: Session Info & Player Action Box -->
+        <div class="col-lg-7">
+            <div class="p-4 p-md-5 shadow" style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <span class="badge fw-bold px-3 py-2" style="background-color: #C8FF2E; color: #18181A;">
+                        @Model.SkillLevel
+                    </span>
+                    <span class="badge px-3 py-2 @(Model.Status == "Cancelled" ? "bg-danger" : Model.Status == "Completed" ? "bg-info text-dark" : "bg-secondary")">
+                        Status: @Model.Status @(Model.IsArchived ? "(Archived)" : "")
+                    </span>
+                </div>
+
+                <h2 class="fw-bold mb-1">@Model.Title</h2>
+                <p class="mb-4" style="color: rgba(243, 231, 204, 0.75);">
+                    Hosted by <strong>@Model.Organizer?.FullName</strong> • @Model.VenueDisplay
+                </p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3" style="background-color: #242428;">
+                            <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.6);">Date & Time</div>
+                            <div class="fw-bold">@Model.SessionDate.ToString("MMMM dd, yyyy")</div>
+                            <div class="small">@DateTime.Today.Add(Model.StartTime).ToString("h:mm tt") – @DateTime.Today.Add(Model.EndTime).ToString("h:mm tt")</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3" style="background-color: #242428;">
+                            <div class="small text-uppercase" style="color: rgba(243, 231, 204, 0.6);">Fee & Availability</div>
+                            <div class="fw-bold" style="color: #C8FF2E;">₱@Model.ParticipationFee.ToString("N2") / player</div>
+                            <div class="small">@Model.GoingCount of @Model.MaxSlots slots filled (@Model.AvailableSlots left)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="fw-bold text-uppercase small" style="color: #C8FF2E;">Payment & Session Notes</h6>
+                    <p class="small mb-1"><strong>Accepted Payment:</strong> @Model.AcceptedPaymentMethod</p>
+                    <p class="small mb-0" style="color: rgba(243, 231, 204, 0.85);">
+                        @(string.IsNullOrWhiteSpace(Model.Notes) ? "No additional notes provided by the organizer." : Model.Notes)
+                    </p>
+                </div>
+
+                <!-- Player Participation Controls -->
+                @if (User.IsInRole("Player"))
+                {
+                    <div class="p-4 rounded-4 mb-4" style="background-color: #242428; border: 1px solid rgba(200, 255, 46, 0.3);">
+                        @if (myParticipation != null && myParticipation.ParticipationStatus == "Going")
+                        {
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <div>
+                                    <span class="badge fw-bold" style="background-color: #C8FF2E; color: #18181A;">Your Status: Going</span>
+                                    <span class="small ms-2">Payment: <strong>@myParticipation.SelectedPaymentMethod</strong> (@myParticipation.PaymentStatus)</span>
+                                </div>
+                            </div>
+
+                            @if (isOpenForJoin)
+                            {
+                                <form asp-action="UpdateParticipation" method="post">
+                                    <input type="hidden" name="sessionId" value="@Model.SessionId" />
+                                    <input type="hidden" name="participationStatus" value="Withdrawn" />
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                                        Change Status to Not Going / Withdraw
+                                    </button>
+                                </form>
+                            }
+                        }
+                        else if (isOpenForJoin && Model.AvailableSlots > 0)
+                        {
+                            <h6 class="fw-bold mb-2" style="color: #C8FF2E;">Join This Open Play Session</h6>
+                            <form asp-action="Join" method="post" class="row g-2 align-items-end">
+                                <input type="hidden" name="sessionId" value="@Model.SessionId" />
+                                <div class="col-md-7">
+                                    <label class="form-label small">Choose Payment Arrangement</label>
+                                    <select name="selectedPaymentMethod" class="form-select border-0" style="background-color: #18181A; color: #F3E7CC;">
+                                        @if (Model.AcceptedPaymentMethod == "Both" || Model.AcceptedPaymentMethod == "Cash / On-site Payment")
+                                        {
+                                            <option value="Cash / On-site Payment">Cash / On-site Payment</option>
+                                        }
+                                        @if (Model.AcceptedPaymentMethod == "Both" || Model.AcceptedPaymentMethod == "Online Payment")
+                                        {
+                                            <option value="Online Payment">Online Payment</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-5 d-grid">
+                                    <button type="submit" class="btn fw-bold" style="background-color: #C8FF2E; color: #18181A;">
+                                        @(myParticipation != null ? "Rejoin Session (Going)" : "Confirm & Join")
+                                    </button>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <p class="small mb-0 text-warning fw-semibold">
+                                Registration is closed for this session (@(Model.AvailableSlots <= 0 ? "Session Full" : Model.Status)).
+                            </p>
+                        }
+                    </div>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <div class="p-3 rounded-3 mb-4" style="background-color: #242428;">
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-sm fw-bold me-2" style="background-color: #C8FF2E; color: #18181A;">Sign In as Player</a>
+                        <span class="small">to join this Open Play session.</span>
+                    </div>
+                }
+
+                <!-- Organizer / Admin Controls -->
+                @if (isOrganizerOrAdmin && !Model.IsArchived)
+                {
+                    <div class="pt-3 border-top" style="border-color: rgba(243, 231, 204, 0.15) !important;">
+                        <h6 class="fw-bold small text-uppercase mb-3" style="color: #C8FF2E;">Organizer Session Controls</h6>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <a asp-action="Edit" asp-route-id="@Model.SessionId" class="btn btn-sm btn-warning fw-semibold">Edit Details</a>
+
+                            @foreach (var nextStatus in new[] { "Scheduled", "Rescheduled", "Completed", "Cancelled" })
+                            {
+                                if (Model.Status != nextStatus)
+                                {
+                                    <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@Model.SessionId" />
+                                        <input type="hidden" name="status" value="@nextStatus" />
+                                        <button type="submit" class="btn btn-sm @(nextStatus == "Cancelled" ? "btn-outline-danger" : "btn-outline-light")">
+                                            Mark @nextStatus
+                                        </button>
+                                    </form>
+                                }
+                            }
+
+                            @if (Model.Status == "Completed" || Model.Status == "Cancelled")
+                            {
+                                <form asp-action="Archive" method="post" class="d-inline"
+                                      onsubmit="return confirm('Archive this session? It will move to the History section.');">
+                                    <input type="hidden" name="id" value="@Model.SessionId" />
+                                    <button type="submit" class="btn btn-sm btn-secondary fw-semibold">Archive to History</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <a asp-action="Index" class="btn btn-sm btn-outline-light mt-2">Back to Open Play</a>
+            </div>
+        </div>
+
+        <!-- Right Column: Registered Participants Roster -->
+        <div class="col-lg-5">
+            <div class="p-4 shadow-sm" style="background-color: #F3E7CC; color: #18181A; border-radius: 16px;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Registered Players</h5>
+                    <span class="badge bg-dark" style="color: #C8FF2E;">@Model.GoingCount / @Model.MaxSlots</span>
+                </div>
+
+                @if (!Model.Participants.Any())
+                {
+                    <p class="small mb-0">No players have joined this session yet.</p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush rounded-3">
+                        @foreach (var p in Model.Participants.OrderBy(x => x.ParticipationStatus != "Going").ThenBy(x => x.JoinedAt))
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center" style="background-color: #FAF3E3;">
+                                <div>
+                                    <strong>@p.Player?.FullName</strong>
+                                    <span class="badge bg-secondary ms-1">@(p.Player?.SkillLevel ?? "Player")</span>
+                                    <div class="small text-muted">
+                                        @p.SelectedPaymentMethod •
+                                        <strong class="@(p.PaymentStatus == "Paid" ? "text-success" : "text-danger")">@p.PaymentStatus</strong>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge @(p.ParticipationStatus == "Going" ? "bg-dark text-warning" : "bg-secondary") d-block mb-1">
+                                        @p.ParticipationStatus
+                                    </span>
+                                    @if (isOrganizerOrAdmin)
+                                    {
+                                        <form asp-action="ToggleParticipantPayment" method="post" class="d-inline">
+                                            <input type="hidden" name="participantId" value="@p.ParticipantId" />
+                                            <button type="submit" class="btn btn-xs btn-outline-dark py-0 px-2 small">
+                                                @(p.PaymentStatus == "Paid" ? "Set Unpaid" : "Mark Paid")
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

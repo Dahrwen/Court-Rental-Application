@@ -1,0 +1,147 @@
+﻿@model Court_Rental__Application.Models.ViewModels.HistoryViewModel
+@{
+    ViewData["Title"] = "History & Archives";
+}
+
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm fw-semibold">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="p-4 mb-4" style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+        <span class="badge fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">
+            @Model.UserRole Archive
+        </span>
+        <h2 class="fw-bold mb-1">Session & Booking History</h2>
+        <p class="small mb-0" style="color: rgba(243, 231, 204, 0.75);">
+            Completed, cancelled, and archived records preserved for historical reference.
+        </p>
+    </div>
+
+    <!-- Section 1: Open Play Session History -->
+    <h4 class="fw-bold mb-3">Open Play Session Records</h4>
+    @if (!Model.ArchivedSessions.Any())
+    {
+        <div class="p-4 rounded-4 mb-4" style="background-color: #F3E7CC; color: #18181A;">
+            <p class="small mb-0">No completed, cancelled, or archived Open Play sessions yet.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive shadow rounded-4 mb-5" style="background-color: #18181A; color: #F3E7CC;">
+            <table class="table table-dark align-middle mb-0" style="--bs-table-bg: #18181A; --bs-table-color: #F3E7CC;">
+                <thead>
+                    <tr>
+                        <th>Session</th>
+                        <th>Date</th>
+                        <th>Venue</th>
+                        <th>Attendance</th>
+                        <th>Status</th>
+                        <th class="text-end">Record</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.ArchivedSessions)
+                    {
+                        <tr>
+                            <td><strong>@s.Title</strong></td>
+                            <td>@s.SessionDate.ToString("MMM dd, yyyy")</td>
+                            <td>@s.VenueDisplay</td>
+                            <td>@s.GoingCount / @s.MaxSlots</td>
+                            <td>
+                                <span class="badge @(s.Status == "Completed" ? "bg-info text-dark" : "bg-danger")">@s.Status</span>
+                                @if (s.IsArchived)
+                                {
+                                    <span class="badge bg-secondary ms-1">Archived</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@s.SessionId" class="btn btn-sm btn-outline-light">View</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- Section 2: Court Booking History -->
+    <h4 class="fw-bold mb-3">Court Reservation Records</h4>
+    @if (!Model.ArchivedBookings.Any())
+    {
+        <div class="p-4 rounded-4 mb-4" style="background-color: #F3E7CC; color: #18181A;">
+            <p class="small mb-0">No completed, cancelled, or archived court reservations yet.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive shadow rounded-4 mb-5" style="background-color: #18181A; color: #F3E7CC;">
+            <table class="table table-dark align-middle mb-0" style="--bs-table-bg: #18181A; --bs-table-color: #F3E7CC;">
+                <thead>
+                    <tr>
+                        <th>Court</th>
+                        <th>Date & Time</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model.ArchivedBookings)
+                    {
+                        <tr>
+                            <td><strong>@b.Court?.Name</strong></td>
+                            <td>@b.BookingDate.ToString("MMM dd, yyyy") (@DateTime.Today.Add(b.StartTime).ToString("h:mm tt") – @DateTime.Today.Add(b.EndTime).ToString("h:mm tt"))</td>
+                            <td style="color: #C8FF2E;">₱@b.TotalAmount.ToString("N2") (@b.PaymentStatus)</td>
+                            <td>
+                                <span class="badge bg-secondary">@b.BookingStatus</span>
+                                @if (b.IsArchived)
+                                {
+                                    <span class="badge bg-dark border ms-1">Archived</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- Section 3: Archived Court Listings (CourtOwner & Admin) -->
+    @if (Model.UserRole == "CourtOwner" || Model.UserRole == "Admin")
+    {
+        <h4 class="fw-bold mb-3">Archived Court Listings</h4>
+        @if (!Model.ArchivedCourts.Any())
+        {
+            <div class="p-4 rounded-4" style="background-color: #F3E7CC; color: #18181A;">
+                <p class="small mb-0">No archived court listings.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive shadow rounded-4" style="background-color: #18181A; color: #F3E7CC;">
+                <table class="table table-dark align-middle mb-0" style="--bs-table-bg: #18181A; --bs-table-color: #F3E7CC;">
+                    <thead>
+                        <tr>
+                            <th>Court Name</th>
+                            <th>Location</th>
+                            <th>Hourly Rate</th>
+                            <th>Owner</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.ArchivedCourts)
+                        {
+                            <tr>
+                                <td><strong>@c.Name</strong></td>
+                                <td>@c.Location</td>
+                                <td style="color: #C8FF2E;">₱@c.HourlyRate.ToString("N2")</td>
+                                <td>@c.Owner?.FullName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</div>

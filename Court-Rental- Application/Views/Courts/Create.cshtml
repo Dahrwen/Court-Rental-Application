@@ -1,0 +1,86 @@
+﻿@model Court_Rental__Application.Models.Court
+@{
+    ViewData["Title"] = "List a New Court";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="p-4 p-md-5 shadow" style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+                <span class="badge fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">Court Owner</span>
+                <h2 class="fw-bold mb-4">Add & Publish Pickleball Court</h2>
+
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-semibold">Court Name</label>
+                        <input asp-for="Name" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" placeholder="e.g., Baseline Pro Court 1" />
+                        <span asp-validation-for="Name" class="text-warning small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Location" class="form-label fw-semibold">Location / Address</label>
+                        <input asp-for="Location" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" placeholder="Street, Barangay, City" />
+                        <span asp-validation-for="Location" class="text-warning small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="CourtType" class="form-label fw-semibold">Court Type</label>
+                            <select asp-for="CourtType" class="form-select border-0" style="background-color: #252529; color: #F3E7CC;">
+                                <option value="Indoor">Indoor</option>
+                                <option value="Outdoor">Outdoor</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="HourlyRate" class="form-label fw-semibold">Hourly Rate (₱)</label>
+                            <input asp-for="HourlyRate" type="number" step="0.01" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+                            <span asp-validation-for="HourlyRate" class="text-warning small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="OpenTime" class="form-label fw-semibold">Opening Time</label>
+                            <input asp-for="OpenTime" type="time" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="CloseTime" class="form-label fw-semibold">Closing Time</label>
+                            <input asp-for="CloseTime" type="time" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+                            <span asp-validation-for="CloseTime" class="text-warning small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="AcceptedPaymentMethod" class="form-label fw-semibold">Accepted Payment Method</label>
+                        <select asp-for="AcceptedPaymentMethod" class="form-select border-0" style="background-color: #252529; color: #F3E7CC;">
+                            <option value="Both">Both (Online & Cash / On-site)</option>
+                            <option value="Online Payment">Online Payment Only</option>
+                            <option value="Cash / On-site Payment">Cash / On-site Payment Only</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold">Court Details & Amenities</label>
+                        <textarea asp-for="Description" rows="3" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" placeholder="Surface type, lighting, parking, paddle rentals..."></textarea>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="IsAvailable" class="form-check-input" />
+                        <label asp-for="IsAvailable" class="form-check-label">Available for immediate booking</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn fw-bold px-4" style="background-color: #C8FF2E; color: #18181A;">Publish Court</button>
+                        <a asp-action="Index" class="btn btn-outline-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

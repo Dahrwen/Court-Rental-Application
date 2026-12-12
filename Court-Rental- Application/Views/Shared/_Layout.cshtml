@@ -1,51 +1,114 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Claims
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Open Court</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - PickleHub</title>
+
+    <!-- Sporty Typography: Space Grotesk + Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Court_Rental__Application.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-dark opencourt-navbar py-2 mb-3">
-            <div class="container opencourt-nav-container">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    <span class="brand-text">OpenCourt</span>
+        <nav class="navbar navbar-expand-lg navbar-dark hub-navbar shadow-sm">
+            <div class="container">
+                <!-- Brand Logo with Subtle Pickleball SVG Accent -->
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold brand-font" asp-controller="Home" asp-action="Index" style="color: #F3E7CC;">
+                    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <circle cx="16" cy="16" r="14" fill="#C8FF2E" />
+                        <circle cx="11" cy="12" r="1.7" fill="#18181A" />
+                        <circle cx="21" cy="12" r="1.7" fill="#18181A" />
+                        <circle cx="16" cy="16" r="1.7" fill="#18181A" />
+                        <circle cx="11" cy="20" r="1.7" fill="#18181A" />
+                        <circle cx="21" cy="20" r="1.7" fill="#18181A" />
+                    </svg>
+                    <span>PICKLE<span style="color: #C8FF2E;">HUB</span></span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav nav-pills gap-2 flex-grow-1">
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1 ms-lg-3">
                         <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")"
-                               asp-area="" asp-controller="Home" asp-action="Index">Discover</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                @(User.Identity?.IsAuthenticated == true ? "Dashboard" : "Home")
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Schedule" ? "active" : "")"
-                               asp-area="" asp-controller="Home" asp-action="Schedule">My Schedule</a>
+                            <a class="nav-link" asp-controller="OpenPlay" asp-action="Index">Open Play</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Courts" asp-action="Index">Courts</a>
+                        </li>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Bookings" asp-action="Index">
+                                    @(User.IsInRole("CourtOwner") ? "Booking Requests" : "Court Bookings")
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="OpenPlay" asp-action="History">History</a>
+                            </li>
+                        }
                     </ul>
+
+                    <!-- Right-Side Account & Role Controls -->
+                    <div class="d-flex align-items-center gap-2">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var role = User.FindFirstValue(ClaimTypes.Role) ?? "Member";
+                            <div class="d-flex align-items-center gap-2 px-3 py-1 rounded-pill" style="background-color: #252529; color: #F3E7CC;">
+                                <span class="badge fw-bold" style="background-color: #C8FF2E; color: #18181A;">@role</span>
+                                <span class="small fw-semibold">@User.Identity.Name</span>
+                            </div>
+
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-light fw-semibold">
+                                    Sign Out
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-outline-light fw-semibold px-3">
+                                Sign In
+                            </a>
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-sm btn-lime px-3">
+                                Join Hub
+                            </a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Court_Rental__Application - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main role="main" class="pb-5 flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <footer class="hub-footer py-3">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center small">
+            <div>
+                <strong style="color: #F3E7CC;">PICKLE<span style="color: #C8FF2E;">HUB</span></strong> — Court & Open Play Booking Platform
+            </div>
+            <div>
+                Built with ASP.NET Core MVC • Online & Cash / On-site Booking Support
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
